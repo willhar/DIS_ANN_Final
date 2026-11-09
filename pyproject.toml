@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hearts-engine"
+version = "0.1.0"
+description = "A fast Hearts engine for human and bot play"
+requires-python = ">=3.12"
+dependencies = ["numpy>=2.1"]
+license = {file = "LICENSE.md"}
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
