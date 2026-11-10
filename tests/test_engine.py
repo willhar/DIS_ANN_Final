@@ -1,6 +1,6 @@
 import pytest
 
-from hearts_gym.bots import RandomBot
+from random_bot import RandomBot
 from hearts_gym.engine import HeartsEngine
 from hearts_gym.envs.card_deck import Card
 from hearts_gym.envs.hearts_game import HeartsGame

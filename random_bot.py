@@ -1,12 +1,5 @@
 import random
-from typing import Protocol
-
-from .engine import Observation
-
-
-class Bot(Protocol):
-    def choose_action(self, observation: Observation) -> int:
-        ...
+from hearts_gym.engine import Observation
 
 
 class RandomBot:

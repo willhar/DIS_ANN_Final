@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 
-from .bots import Bot
+from random_bot import RandomBot
 from .engine import HeartsEngine
 
 

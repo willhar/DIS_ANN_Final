@@ -1,10 +1,10 @@
-from hearts_gym.bots import RandomBot
+from random_bot import RandomBot
 from hearts_gym.engine import Observation, HeartsEngine
 from hearts_gym.envs import Card, HeartsGame
 from hearts_gym.runner import play_hand
 
 
-class MyBot:
+class HeuristicBot:
     def choose_action(self, observation: Observation) -> int:
         return min(
             observation.legal_actions,
@@ -38,34 +38,25 @@ class MyBot:
         if(action_wins):
             return sum(HeartsGame.get_penalty(c) for c in table_cards) + card_pts + (3 - len(table_cards))
         else:
-            return -1 * card_pts - card.rank
-
-def main() -> None:
-    num_games = 1000
-    bots = [
-        MyBot(),
-        RandomBot(seed=1),
-        RandomBot(seed=2),
-        RandomBot(seed=3),
-    ]
-    total_scores = [0, 0, 0, 0]
-    wins = [0, 0, 0, 0]
-
-    for seed in range(num_games):
-        scores = play_hand(bots, seed=seed)
-        best_score = min(scores)
-        for player, score in enumerate(scores):
-            total_scores[player] += score
-            if score == best_score:
-                wins[player] += 1
-
-    for player in range(4):
-        print(
-            f"Player {player}: "
-            f"average score={total_scores[player] / num_games:.2f}, "
-            f"wins={wins[player]}"
-        )
+            return (-1 * card_pts) - card.rank
 
 
-if __name__ == "__main__":
-    main()
+num_games = 1000
+bots = [RandomBot(), HeuristicBot(), RandomBot(), RandomBot(),]
+total_scores = [0, 0, 0, 0]
+wins = [0, 0, 0, 0]
+
+for seed in range(num_games):
+    scores = play_hand(bots, seed=seed)
+    best_score = min(scores)
+    for player, score in enumerate(scores):
+        total_scores[player] += score
+        if score == best_score:
+            wins[player] += 1
+
+for player in range(4):
+    print(
+        f"Player {player}: "
+        f"average score={total_scores[player] / num_games:.2f}, "
+        f"wins={wins[player]}"
+    )
