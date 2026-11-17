@@ -34,7 +34,7 @@ class HeartsEnvironment(gym.Env):
             result = self.play_opponents()
 
         if self.observation is None:
-            return (np.zeros(478, dtype=np.float32), -float(result.final_scores[0]), True, False, {"final_scores": result.final_scores})
+            return (np.zeros(478, dtype=np.float32), -float(sum(result.final_scores[1:]) - result.final_scores[0]) / 26.0, True, False, {"final_scores": result.final_scores})
 
         return self.encode(), 0.0, False, False, {}
 

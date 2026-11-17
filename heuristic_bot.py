@@ -40,23 +40,23 @@ class HeuristicBot:
         else:
             return (-1 * card_pts) - card.rank
 
+if __name__ == "main":
+    num_games = 1000
+    bots = [RandomBot(), HeuristicBot(), RandomBot(), RandomBot(),]
+    total_scores = [0, 0, 0, 0]
+    wins = [0, 0, 0, 0]
 
-num_games = 1000
-bots = [RandomBot(), HeuristicBot(), RandomBot(), RandomBot(),]
-total_scores = [0, 0, 0, 0]
-wins = [0, 0, 0, 0]
+    for seed in range(num_games):
+        scores = play_hand(bots, seed=seed)
+        best_score = min(scores)
+        for player, score in enumerate(scores):
+            total_scores[player] += score
+            if score == best_score:
+                wins[player] += 1
 
-for seed in range(num_games):
-    scores = play_hand(bots, seed=seed)
-    best_score = min(scores)
-    for player, score in enumerate(scores):
-        total_scores[player] += score
-        if score == best_score:
-            wins[player] += 1
-
-for player in range(4):
-    print(
-        f"Player {player}: "
-        f"average score={total_scores[player] / num_games:.2f}, "
-        f"wins={wins[player]}"
-    )
+    for player in range(4):
+        print(
+            f"Player {player}: "
+            f"average score={total_scores[player] / num_games:.2f}, "
+            f"wins={wins[player]}"
+        )
