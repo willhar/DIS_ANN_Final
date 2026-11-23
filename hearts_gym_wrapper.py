@@ -9,13 +9,13 @@ from heuristic_bot import HeuristicBot
 from shoot_the_moon import STMBot
 
 class HeartsEnvironment(gym.Env):
-    OBSERVATION_SIZE = 478
+    OBSERVATION_SIZE = 54
 
     def __init__(self, opponents = None):
         super().__init__()
         self.opponents = tuple(opponents)
         self.action_space = spaces.Discrete(52)
-        self.observation_space = spaces.Box(low=0.0, high=1.0, shape=(478,), dtype=np.float32)
+        self.observation_space = spaces.Box(low=0, high=9, shape=(54,), dtype=np.int32,)
 
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
@@ -34,7 +34,7 @@ class HeartsEnvironment(gym.Env):
             result = self.play_opponents()
 
         if self.observation is None:
-            return (np.zeros(478, dtype=np.float32), -float(sum(result.final_scores[1:]) - result.final_scores[0]) / 26.0, True, False, {"final_scores": result.final_scores})
+            return np.zeros(54, dtype=np.int32)
 
         return self.encode(), 0.0, False, False, {}
 
@@ -57,29 +57,25 @@ class HeartsEnvironment(gym.Env):
 
     def encode(self):
         observation = self.observation
+        cards = np.zeros(52, dtype=np.int32)
 
-        hand = np.zeros(52, dtype=np.float32)
-        hand[list(observation.hand)] = 1.0
+        cards[list(observation.hand)] = 1
 
-        table = np.zeros((4, 52), dtype=np.float32)
         for player, card in observation.table:
-            table[player, card] = 1.0
+            cards[card] = 2 + player
 
-        collected = np.zeros((4, 52), dtype=np.float32)
-        for player, cards in enumerate(observation.collected):
-            collected[player, list(cards)] = 1.0  
+        for player, collected_cards in enumerate(observation.collected):
+            cards[list(collected_cards)] = 6 + player
 
-        scores = (np.array(observation.scores, dtype=np.float32) + 10.0) / 36.0
+        flags = np.array(
+            [
+                observation.hearts_broken,
+                observation.first_trick,
+            ],
+            dtype=np.int32,
+        )
 
-
-        flags = np.array([observation.hearts_broken, observation.first_trick], dtype=np.float32)
-
-        leader = np.zeros(4, dtype=np.float32)
-        lead_player = observation.table[0][0] if observation.table else 0
-        leader[lead_player] = 1.0
-
-        return np.concatenate([hand, table.flatten(), collected.flatten(), scores, flags, leader])
-
+        return np.concatenate([cards, flags])
 
 player_0 = HeuristicBot()
 env = HeartsEnvironment([RandomBot(), RandomBot(), RandomBot()])
