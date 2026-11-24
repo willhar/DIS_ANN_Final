@@ -47,7 +47,7 @@ class STMBot:
             else:
                 return (-100 * abs(card_pts)) - card.rank
 
-if __name__ == "main":
+if __name__ == "__main__":
     num_games = 10000
     bots = [RandomBot(), HeuristicBot(), HeuristicBot(),HeuristicBot(),]
     total_scores = [0, 0, 0, 0]
