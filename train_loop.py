@@ -40,7 +40,7 @@ for episode in range(n_episodes):
             log_probabilities.append(log_probability)
             observation, reward, done, scores, info = env.step(action)
 
-        loss = reward * tf.reduce_sum(tf.stack(log_probabilities))
+        loss = -1.0 * reward * tf.reduce_sum(tf.stack(log_probabilities))
 
     scores = info["final_scores"]
     if(min(scores)==scores[0]):

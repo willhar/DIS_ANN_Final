@@ -45,7 +45,7 @@ recent_rewards = []
 n_low_scores = []
 score_arr = []
 
-n_episodes = 10000
+n_episodes = 5000
 
 for episode in range(n_episodes):
     observation, info = env.reset()
@@ -64,7 +64,7 @@ for episode in range(n_episodes):
 
         loss = -1.0* reward * tf.reduce_sum(tf.stack(log_probabilities))
 
-    scores = info["final_scores"]
+    scores = info["final_scores"] 
     if(min(scores)==scores[0]):
         n_low_scores.append(1)
     else:
@@ -87,4 +87,4 @@ print(f"Lowest score %: {sum(n_low_scores[-(n_episodes//print_freq):]) / (n_epis
 print(f"Avg score: {sum(score_arr[-(n_episodes//print_freq):]) / (n_episodes//print_freq)}")
 print("---")
 
-# model.save("transformer_hearts_model.keras")
+model.save("transformer_hearts_model_v1.keras")

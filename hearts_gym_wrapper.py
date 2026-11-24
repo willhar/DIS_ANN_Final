@@ -85,15 +85,15 @@ class HeartsEnvironment(gym.Env):
 
         return np.concatenate([cards, flags])
 
-player_0 = HeuristicBot()
-env = HeartsEnvironment([RandomBot(), RandomBot(), RandomBot()])
-observation, info = env.reset()
-done = False
+# player_0 = HeuristicBot()
+# env = HeartsEnvironment([RandomBot(), RandomBot(), RandomBot()])
+# observation, info = env.reset()
+# done = False
 
-while not done:
-    action = player_0.choose_action(env.observation)
-    observation, reward, terminated, truncated, info = env.step(action)
-    done = terminated or truncated
+# while not done:
+#     action = player_0.choose_action(env.observation)
+#     observation, reward, terminated, truncated, info = env.step(action)
+#     done = terminated or truncated
 
-print("final Scores:", info["final_scores"])
-print("reward:", reward)
+# print("final Scores:", info["final_scores"])
+# print("reward:", reward)
