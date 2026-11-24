@@ -27,23 +27,27 @@ class TransformerBlock(keras.layers.Layer):
         return self.layernorm2(three)
     
 model = keras.models.load_model("models/transformer_hearts_model_v1.keras", {"TransformerBlock":TransformerBlock})
+print(model.summary())
 
 env = HeartsEnvironment([STMBot(), RandomBot(), HeuristicBot()])
-n_episodes = 5
+n_episodes = 1000
+self_scores = []
+opp_scores = []
+
 for episode in range(n_episodes):
     observation, info = env.reset()
-    log_probabilities = []
     done = False
-    with tf.GradientTape() as tape:
-        while not done:
-            obs = np.asarray(observation, dtype=np.int32)
-            logits = model(obs[None, :], training=True)[0]
-            legal_mask = tf.convert_to_tensor(env.action_masks(), dtype=tf.bool,)
-            masked_logits = tf.where(legal_mask, logits, -1e9)
-            action = int(tf.random.categorical(masked_logits[None, :], 1)[0, 0])
-            # log_probability = tf.nn.log_softmax(masked_logits)[action]
-            # log_probabilities.append(log_probability)
-            observation, reward, done, scores, info = env.step(action)
+    while not done:
+        obs = np.asarray(observation, dtype=np.int32)
+        logits = model(obs[None, :], training=True)[0]
+        legal_mask = tf.convert_to_tensor(env.action_masks(), dtype=tf.bool,)
+        masked_logits = tf.where(legal_mask, logits, -1e9)
+        action = int(tf.random.categorical(masked_logits[None, :], 1)[0, 0])
+        observation, reward, done, scores, info = env.step(action)
     scores = info["final_scores"] 
-    print(scores)
+    self_scores.append(scores[0])
+    opp_scores.append(sum(scores[1:])/3)
+
+print(sum(self_scores)/n_episodes)
+print(sum(opp_scores)/n_episodes)
     
