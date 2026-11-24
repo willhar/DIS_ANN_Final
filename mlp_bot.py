@@ -61,4 +61,4 @@ for episode in range(n_episodes):
         print(f"Avg score: {sum(score_arr[-(n_episodes//10):]) / (n_episodes//10)}")
         print("---")
 
-model.save("Simple_MLP2.keras")
+model.save("Simple_MLP2.keras")git 
