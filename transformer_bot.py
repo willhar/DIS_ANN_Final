@@ -2,7 +2,7 @@ import sys
 import numpy as np
 import tensorflow as tf
 from tensorflow import keras
-from heats_gym_wrapper import HeartsEnvironment
+from hearts_gym_wrapper import HeartsEnvironment
 from heuristic_bot import HeuristicBot
 from shoot_the_moon import STMBot
 from random_bot import RandomBot
@@ -28,8 +28,8 @@ class TransformerBlock(keras.layers.Layer):
 
 env = HeartsEnvironment([RandomBot(), RandomBot(), RandomBot()])
 model = keras.Sequential([
-    keras.layers.Input(shape=(478,), dtype=tf.int32),
-    keras.layers.Embedding(478*2, 16),
+    keras.layers.Input(shape=(54,), dtype=tf.int32),
+    keras.layers.Embedding(54*2, 16),
     TransformerBlock(16, 4, 64),
     keras.layers.Flatten(),
     keras.layers.Dense(1028, activation="relu"),
@@ -43,7 +43,7 @@ recent_rewards = []
 n_low_scores = []
 score_arr = []
 
-n_episodes = 500
+n_episodes = 1
 
 for episode in range(n_episodes):
     observation, info = env.reset()

@@ -34,7 +34,15 @@ class HeartsEnvironment(gym.Env):
             result = self.play_opponents()
 
         if self.observation is None:
-            return np.zeros(54, dtype=np.int32)
+            scores = result.final_scores
+            reward = -scores[0] / 26
+            return (
+                np.zeros(54, dtype=np.int32),
+                reward,
+                True,
+                False,
+                {"final_scores": scores},
+            )
 
         return self.encode(), 0.0, False, False, {}
 
