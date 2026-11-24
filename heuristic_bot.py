@@ -42,7 +42,7 @@ class HeuristicBot:
 
 if __name__ == "main":
     num_games = 1000
-    bots = [RandomBot(), HeuristicBot(), RandomBot(), RandomBot(),]
+    bots = [RandomBot(), HeuristicBot(), HeuristicBot(), HeuristicBot(),]
     total_scores = [0, 0, 0, 0]
     wins = [0, 0, 0, 0]
 

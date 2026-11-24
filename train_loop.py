@@ -2,13 +2,13 @@ import sys
 import numpy as np
 import tensorflow as tf
 from tensorflow import keras
-from heats_gym_wrapper import HeartsEnvironment
+from hearts_gym_wrapper import HeartsEnvironment
 from heuristic_bot import HeuristicBot
 from shoot_the_moon import STMBot
 
 env = HeartsEnvironment([HeuristicBot(), STMBot(), HeuristicBot()])
 model = keras.Sequential([
-    keras.layers.Input(shape=(478,), dtype=tf.int32),
+    keras.layers.Input(shape=(54,), dtype=tf.int32),
     # keras.layers.Embedding(input_dim=10, output_dim=8),
     # keras.layers.Flatten(),
     keras.layers.Dense(1028, activation="relu"),
@@ -21,7 +21,7 @@ recent_rewards = []
 n_low_scores = []
 score_arr = []
 
-n_episodes = 1000
+n_episodes = 100
 
 for episode in range(n_episodes):
     observation, info = env.reset()
