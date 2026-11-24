@@ -16,7 +16,8 @@ class STMBot:
                 continue
             if any(HeartsGame.has_penalty(HeartsEngine.card_from_id(c)) for c in cards):
                 return False
-            return True
+            
+        return True
     
     def choose_action(self, observation: Observation) -> int:
         # Added this here: Basically, if shooting the moon is not possible anymore, then just play as the heuristic bot would
