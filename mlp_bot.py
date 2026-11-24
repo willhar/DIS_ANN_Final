@@ -4,24 +4,27 @@ import tensorflow as tf
 from tensorflow import keras
 from hearts_gym_wrapper import HeartsEnvironment
 from heuristic_bot import HeuristicBot
+from random_bot import RandomBot
 from shoot_the_moon import STMBot
 
-env = HeartsEnvironment([HeuristicBot(), STMBot(), HeuristicBot()])
-model = keras.Sequential([
-    keras.layers.Input(shape=(54,), dtype=tf.int32),
-    # keras.layers.Embedding(input_dim=10, output_dim=8),
-    # keras.layers.Flatten(),
-    keras.layers.Dense(1028, activation="relu"),
-    keras.layers.Dense(128, activation="relu"),
-    keras.layers.Dense(52),
-])
+env = HeartsEnvironment([HeuristicBot(), RandomBot(), STMBot()])
+#model = keras.Sequential([
+#    keras.layers.Input(shape=(54,), dtype=tf.int32),
+#    keras.layers.Embedding(input_dim=10, output_dim=8),
+#    keras.layers.Flatten(),
+#    keras.layers.Dense(128, activation="relu"),
+#    keras.layers.Dense(128, activation="relu"),
+#   keras.layers.Dense(52),
+#])
+
+model = keras.models.load_model("Simple_MLP.keras", compile=False)
 optimizer = keras.optimizers.Adam(learning_rate=0.001)
 recent_rewards = []
 
 n_low_scores = []
 score_arr = []
 
-n_episodes = 100
+n_episodes = 10000
 
 for episode in range(n_episodes):
     observation, info = env.reset()
@@ -40,7 +43,7 @@ for episode in range(n_episodes):
             log_probabilities.append(log_probability)
             observation, reward, done, scores, info = env.step(action)
 
-        loss = reward * tf.reduce_sum(tf.stack(log_probabilities))
+        loss = -reward * tf.reduce_sum(tf.stack(log_probabilities))
 
     scores = info["final_scores"]
     if(min(scores)==scores[0]):
@@ -58,4 +61,4 @@ for episode in range(n_episodes):
         print(f"Avg score: {sum(score_arr[-(n_episodes//10):]) / (n_episodes//10)}")
         print("---")
 
-# model.save("hearts_model.keras")
+model.save("Simple_MLP2.keras")
