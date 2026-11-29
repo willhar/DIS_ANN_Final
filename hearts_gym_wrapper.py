@@ -27,6 +27,7 @@ class HeartsEnvironment(gym.Env):
         return self.encode(), {}
 
     def step(self, action):
+        current_score = self.observation.scores[0]
         result = self.engine.step(action)
         self.observation = result.observation
 
@@ -35,7 +36,7 @@ class HeartsEnvironment(gym.Env):
 
         if self.observation is None:
             scores = result.final_scores
-            reward = -scores[0] / 26
+            reward = (current_score - scores[0]) / 26
             return (
                 np.zeros(54, dtype=np.int32),
                 reward,
@@ -43,8 +44,9 @@ class HeartsEnvironment(gym.Env):
                 False,
                 {"final_scores": scores},
             )
-
-        return self.encode(), 0.0, False, False, {}
+        post_score = self.observation.scores[0]
+        reward = (current_score - post_score) / 26
+        return self.encode(), reward, False, False, {}
 
     def play_opponents(self):
         result = None
@@ -75,11 +77,9 @@ class HeartsEnvironment(gym.Env):
         for player, collected_cards in enumerate(observation.collected):
             cards[list(collected_cards)] = 6 + player
 
-        flags = np.array(
-            [
+        flags = np.array([
                 observation.hearts_broken,
-                observation.first_trick,
-            ],
+                observation.first_trick,],
             dtype=np.int32,
         )
 

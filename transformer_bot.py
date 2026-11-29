@@ -23,68 +23,75 @@ class TransformerBlock(keras.layers.Layer):
         self.layernorm2 = keras.layers.LayerNormalization()
 
     def call(self, inputs):
-        one = inputs + self.att(inputs, inputs)
+        positions = inputs + self.pos(tf.range(tf.shape(inputs)[1]))
+        one = positions + self.att(positions, positions)
         two = self.layernorm1(one)
-        three = inputs + self.ffn(two)
+        three = two + self.ffn(two)
         return self.layernorm2(three)
 
-env = HeartsEnvironment([STMBot(), RandomBot(), HeuristicBot()])
+env = HeartsEnvironment([RandomBot(), RandomBot(), RandomBot()])
 model = keras.Sequential([
     keras.layers.Input(shape=(54,), dtype=tf.int32),
-    keras.layers.Embedding(54, 16),
-    TransformerBlock(16, 4, 64),
+    keras.layers.Embedding(10, 6),
+    TransformerBlock(6, 4, 64),
     keras.layers.Flatten(),
-    keras.layers.Dense(1028, activation="relu"),
-    keras.layers.Dense(128, activation="relu"),
+    keras.layers.Dense(256, activation="swish"),
+    keras.layers.Dense(256, activation="swish"),
     keras.layers.Dense(52),
 ])
 
-optimizer = keras.optimizers.Adam(learning_rate=0.001)
+optimizer = keras.optimizers.Adam(learning_rate=0.0003)
 recent_rewards = []
 
 n_low_scores = []
 score_arr = []
 
-n_episodes = 5000
+n_episodes = 1000
+batch_size = 20
+runs = n_episodes // batch_size
+print_frequency = runs // 20
+# save_frequency = runs // 5
 
-for episode in range(n_episodes):
-    observation, info = env.reset()
-    log_probabilities = []
-    done = False
+for batch_num in range(runs):
+    episode_log_probabilities = []
+    rewards = []
+
     with tf.GradientTape() as tape:
-        while not done:
-            obs = np.asarray(observation, dtype=np.int32)
-            logits = model(obs[None, :], training=True)[0]
-            legal_mask = tf.convert_to_tensor(env.action_masks(), dtype=tf.bool,)
-            masked_logits = tf.where(legal_mask, logits, -1e9)
-            action = int(tf.random.categorical(masked_logits[None, :], 1)[0, 0])
-            log_probability = tf.nn.log_softmax(masked_logits)[action]
-            log_probabilities.append(log_probability)
-            observation, reward, done, scores, info = env.step(action)
+        for _ in range(batch_size):
+            observation, info = env.reset()
+            log_probabilities = []
+            done = False
+            while not done:
+                obs = np.asarray(observation, dtype=np.int32)
+                logits = model(obs[None, :], training=True)[0]
+                legal_mask = tf.convert_to_tensor(env.action_masks(), dtype=tf.bool)
+                masked_logits = tf.where(legal_mask, logits, -1e9)
+                action = int(tf.random.categorical(masked_logits[None, :], 1)[0, 0])
+                log_probabilities.append(tf.nn.log_softmax(masked_logits)[action])
+                observation, reward, done, scores, info = env.step(action)
 
-        loss = -1.0* reward * tf.reduce_sum(tf.stack(log_probabilities))
+            episode_log_probabilities.append(tf.reduce_sum(tf.stack(log_probabilities)))
+            rewards.append(reward)
 
-    scores = info["final_scores"] 
-    if(min(scores)==scores[0]):
-        n_low_scores.append(1)
-    else:
-        n_low_scores.append(0)
-    score_arr.append(scores[0])
+            scores = info["final_scores"]
+            n_low_scores.append(int(min(scores) == scores[0]))
+            score_arr.append(scores[0])
+            recent_rewards.append(reward)
+
+        r = np.asarray(rewards, dtype=np.float32)
+        adv = (r - r.mean()) / (r.std() + 0.00001)
+        loss = -tf.reduce_mean(tf.stack(episode_log_probabilities) * adv)
 
     gradients = tape.gradient(loss, model.trainable_variables)
     optimizer.apply_gradients(zip(gradients, model.trainable_variables))
-    recent_rewards.append(reward)
 
-    print_freq = 50
-    if(episode % (n_episodes // print_freq) == 0):
-        print(f"Episode {episode + 1}: \naverage reward={np.mean(recent_rewards[-(n_episodes//print_freq):]):.3f}")
-        print(f"Lowest score %: {sum(n_low_scores[-(n_episodes//print_freq):]) / (n_episodes// print_freq) * 100}")
-        print(f"Avg score: {sum(score_arr[-(n_episodes//print_freq):]) / (n_episodes//print_freq)}")
+    if batch_num % print_frequency == 0:
+        print(f"Batch {batch_num}:")
+        print(f"average reward={np.mean(recent_rewards[-print_frequency * batch_size:])}")
+        print(f"Lowest score %: {np.mean(n_low_scores[-print_frequency * batch_size:]) * 100}")
+        print(f"Avg score: {np.mean(score_arr[-print_frequency * batch_size:])}")
         print("---")
+#     if batch_num % save_frequency == 0:
+#         model.save(f"transformer_hearts_model_v2_{batch_num}.keras")
 
-print(f"Episode {episode + 1}: \naverage reward={np.mean(recent_rewards[-(n_episodes//print_freq):]):.3f}")
-print(f"Lowest score %: {sum(n_low_scores[-(n_episodes//print_freq):]) / (n_episodes// print_freq) * 100}")
-print(f"Avg score: {sum(score_arr[-(n_episodes//print_freq):]) / (n_episodes//print_freq)}")
-print("---")
-
-model.save("transformer_hearts_model_v1.keras")
+# model.save("transformer_hearts_model_v2.keras")

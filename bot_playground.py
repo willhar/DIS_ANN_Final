@@ -7,47 +7,49 @@ from heuristic_bot import HeuristicBot
 from shoot_the_moon import STMBot
 from random_bot import RandomBot
 
+class TrainableBot:
+    def __init__(self, model):
+        self.model = model
 
-class TransformerBlock(keras.layers.Layer):
-    def __init__(self, embed_dim, num_heads, ff_dim, seq_len=54, trainable=True, dtype=1):
-        super().__init__()
-        self.pos = keras.layers.Embedding(seq_len, embed_dim)
-        self.att = keras.layers.MultiHeadAttention(num_heads=num_heads, key_dim=embed_dim//num_heads)
-        self.ffn = keras.Sequential([
-            keras.layers.Dense(ff_dim, activation="relu"),
-            keras.layers.Dense(embed_dim)
-        ])
-        self.layernorm1 = keras.layers.LayerNormalization()
-        self.layernorm2 = keras.layers.LayerNormalization()
+    def choose_action(self, observation):
+        encoded = np.zeros(54, dtype=np.int32)
+        encoded[list(observation.hand)] = 1
+        own_player = observation.player
+        for player, card_id in observation.table:
+            encoded[card_id] = 2 + ((player - own_player) % 4)
 
-    def call(self, inputs):
-        one = inputs + self.att(inputs, inputs)
-        two = self.layernorm1(one)
-        three = inputs + self.ffn(two)
-        return self.layernorm2(three)
+        for player, cards in enumerate(observation.collected):
+            encoded[list(cards)] = 6 + ((player - own_player) % 4)
+
+        encoded[52] = observation.hearts_broken
+        encoded[53] = observation.first_trick
+        logits = self.model(encoded[None, :], training=False)[0]
+        legal_mask = np.zeros(52, dtype=bool)
+        legal_mask[list(observation.legal_actions)] = True
+        masked_logits = tf.where(legal_mask, logits, -1e9)
+        return int(tf.argmax(masked_logits))
     
-model = keras.models.load_model("models/transformer_hearts_model_v1.keras", {"TransformerBlock":TransformerBlock})
-print(model.summary())
+model = keras.models.load_model("models/hearts_mlp_v2_1m_4686.keras")#, {"TransformerBlock":TransformerBlock})
+# print(model.summary())
 
-env = HeartsEnvironment([STMBot(), RandomBot(), HeuristicBot()])
+env = HeartsEnvironment([HeuristicBot(), RandomBot(), TrainableBot(keras.models.load_model("models/hearts_mlp_v2_1m_4686.keras"))])
 n_episodes = 1000
-self_scores = []
-opp_scores = []
+score_arr = []
 
 for episode in range(n_episodes):
     observation, info = env.reset()
     done = False
     while not done:
         obs = np.asarray(observation, dtype=np.int32)
-        logits = model(obs[None, :], training=True)[0]
         legal_mask = tf.convert_to_tensor(env.action_masks(), dtype=tf.bool,)
+        logits = model(obs[None, :], training=False)[0]
         masked_logits = tf.where(legal_mask, logits, -1e9)
-        action = int(tf.random.categorical(masked_logits[None, :], 1)[0, 0])
+        action = int(tf.argmax(masked_logits))
         observation, reward, done, scores, info = env.step(action)
     scores = info["final_scores"] 
-    self_scores.append(scores[0])
-    opp_scores.append(sum(scores[1:])/3)
+    score_arr.append(scores)
 
-print(sum(self_scores)/n_episodes)
-print(sum(opp_scores)/n_episodes)
-    
+print(f"Player 1 avg score: {sum(s[0] for s in score_arr) / n_episodes}, Winrate = {sum(1 for x in score_arr if x[0] == min(x)) / n_episodes}")
+print(f"Player 2 avg score: {sum(s[1] for s in score_arr) / n_episodes}, Winrate = {sum(1 for x in score_arr if x[1] == min(x)) / n_episodes}")
+print(f"Player 3 avg score: {sum(s[2] for s in score_arr) / n_episodes}, Winrate = {sum(1 for x in score_arr if x[2] == min(x)) / n_episodes}")
+print(f"Player 4 avg score: {sum(s[3] for s in score_arr) / n_episodes}, Winrate = {sum(1 for x in score_arr if x[3] == min(x)) / n_episodes}")
