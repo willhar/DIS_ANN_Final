@@ -34,7 +34,7 @@ env = HeartsEnvironment([RandomBot(), RandomBot(), RandomBot()])
 model = keras.Sequential([
    keras.layers.Input(shape=(54,), dtype=tf.int32),
    keras.layers.Embedding(input_dim=10, output_dim=8),
-   keras.layers.LSTM(128, return_sequences=True),
+#    keras.layers.LSTM(128, return_sequences=True),
    keras.layers.LSTM(128),
    keras.layers.Dense(128),
    keras.layers.Dense(52),
@@ -49,7 +49,7 @@ score_arr = []
 n_episodes = 1000
 batch_size = 20
 runs = n_episodes // batch_size
-print_frequency = runs // 500
+print_frequency = runs // 50
 # save_frequency = runs // 3
 # try:
 for batch_num in range(runs):

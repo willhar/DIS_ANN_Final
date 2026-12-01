@@ -30,13 +30,22 @@ class TransformerBlock(keras.layers.Layer):
         return self.layernorm2(three)
 
 env = HeartsEnvironment([RandomBot(), RandomBot(), RandomBot()])
+# model = keras.Sequential([
+#     keras.layers.Input(shape=(54,), dtype=tf.int32),
+#     keras.layers.Embedding(10, 6),
+#     TransformerBlock(6, 4, 32),
+#     keras.layers.Flatten(),
+#     keras.layers.Dense(256, activation="relu"),
+#     keras.layers.Dense(52),
+# ])
+
 model = keras.Sequential([
     keras.layers.Input(shape=(54,), dtype=tf.int32),
-    keras.layers.Embedding(10, 6),
-    TransformerBlock(6, 4, 64),
+    keras.layers.Embedding(10, 16),
     keras.layers.Flatten(),
-    keras.layers.Dense(256, activation="swish"),
-    keras.layers.Dense(256, activation="swish"),
+    keras.layers.Dense(64, activation="relu"),
+    keras.layers.Dense(64, activation="relu"),
+    keras.layers.Dense(64, activation="relu"),
     keras.layers.Dense(52),
 ])
 
@@ -46,10 +55,10 @@ recent_rewards = []
 n_low_scores = []
 score_arr = []
 
-n_episodes = 1000
-batch_size = 20
+n_episodes = 3000
+batch_size = 30
 runs = n_episodes // batch_size
-print_frequency = runs // 20
+print_frequency = runs // 50
 # save_frequency = runs // 5
 
 for batch_num in range(runs):
@@ -91,7 +100,7 @@ for batch_num in range(runs):
         print(f"Lowest score %: {np.mean(n_low_scores[-print_frequency * batch_size:]) * 100}")
         print(f"Avg score: {np.mean(score_arr[-print_frequency * batch_size:])}")
         print("---")
-#     if batch_num % save_frequency == 0:
-#         model.save(f"transformer_hearts_model_v2_{batch_num}.keras")
+    # if batch_num % save_frequency == 0:
+    #     model.save(f"transformer_hearts_model_v2_{batch_num}.keras")
 
-# model.save("transformer_hearts_model_v2.keras")
+model.save("transformer_hearts_model_v0.keras")
