@@ -29,10 +29,10 @@ class TrainableBot:
         masked_logits = tf.where(legal_mask, logits, -1e9)
         return int(tf.argmax(masked_logits))
     
-model = keras.models.load_model("models/hearts_mlp_v2_1m_4686.keras")#, {"TransformerBlock":TransformerBlock})
+model = keras.models.load_model("hearts_mlp_v3_interrupted.keras")#, {"TransformerBlock":TransformerBlock})
 # print(model.summary())
 
-env = HeartsEnvironment([HeuristicBot(), RandomBot(), TrainableBot(keras.models.load_model("models/hearts_mlp_v2_1m_4686.keras"))])
+env = HeartsEnvironment([TrainableBot(keras.models.load_model("hearts_mlp_v3_1040.keras")), TrainableBot(keras.models.load_model("hearts_mlp_v3_520.keras")), TrainableBot(keras.models.load_model("hearts_mlp_v2_3_520.keras"))])
 n_episodes = 1000
 score_arr = []
 
