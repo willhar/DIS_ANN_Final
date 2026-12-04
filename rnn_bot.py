@@ -29,28 +29,29 @@ class TrainableBot:
         masked_logits = tf.where(legal_mask, logits, -1e9)
         return int(tf.argmax(masked_logits))
 
-env = HeartsEnvironment([RandomBot(), RandomBot(), RandomBot()])
+env = HeartsEnvironment([TrainableBot(keras.models.load_model("models/hearts_mlp_v3_interrupted.keras")), TrainableBot(keras.models.load_model("models/hearts_mlp_v3_interrupted.keras")), TrainableBot(keras.models.load_model("models/hearts_mlp_v3_interrupted.keras"))])
 
-model = keras.Sequential([
-   keras.layers.Input(shape=(54,), dtype=tf.int32),
-   keras.layers.Embedding(input_dim=10, output_dim=8),
-#    keras.layers.LSTM(128, return_sequences=True),
-   keras.layers.LSTM(128),
-   keras.layers.Dense(128),
-   keras.layers.Dense(52),
-])
-print(model.summary())
+#model = keras.Sequential([
+#   keras.layers.Input(shape=(54,), dtype=tf.int32),
+#   keras.layers.Embedding(input_dim=10, output_dim=8),
+##    keras.layers.LSTM(128, return_sequences=True),
+#   keras.layers.LSTM(128),
+#   keras.layers.Dense(128),
+#   keras.layers.Dense(52),
+#])
+model = keras.models.load_model("models/hearts_rnn_v2.keras")
+#print(model.summary())
 optimizer = keras.optimizers.Adam(learning_rate=0.0003)
 recent_rewards = []
 
 n_low_scores = []
 score_arr = []
 
-n_episodes = 1000
-batch_size = 20
+n_episodes = 100_000
+batch_size = 128
 runs = n_episodes // batch_size
 print_frequency = runs // 50
-# save_frequency = runs // 3
+save_frequency = runs // 3
 # try:
 for batch_num in range(runs):
     # print(batch_num)
@@ -99,8 +100,8 @@ for batch_num in range(runs):
         print(f"Lowest score %: {np.mean(n_low_scores[-print_frequency * batch_size:]) * 100}")
         print(f"Avg score: {np.mean(score_arr[-print_frequency * batch_size:])}")
         print("---")
-#         if batch_num % save_frequency == 0:
-#             model.save(f"hearts_rnn_v0_{batch_num}.keras")
+        if batch_num % save_frequency == 0:
+            model.save(f"hearts_rnn_v3_{batch_num}.keras")
 # finally:
 #     model.save("hearts_rnn_v0_interrupted.keras")
-model.save("models/hearts_rnn_v0.keras")
+model.save("models/hearts_rnn_v3.keras")
