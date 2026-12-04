@@ -29,10 +29,18 @@ class TrainableBot:
         masked_logits = tf.where(legal_mask, logits, -1e9)
         return int(tf.argmax(masked_logits))
 
-env = HeartsEnvironment([HeuristicBot(), TrainableBot(keras.models.load_model("hearts_mlp_v2_3_520.keras")), TrainableBot(keras.models.load_model("models/hearts_mlp_v2_1m_4686.keras"))])
+env = HeartsEnvironment([STMBot(), TrainableBot(keras.models.load_model("hearts_mlp_v4_interrupted.keras")), HeuristicBot()])
 
+# model = keras.Sequential([
+#     keras.layers.Input(shape=(54,), dtype=tf.int32),
+#     keras.layers.Embedding(input_dim=10, output_dim=16),
+#     keras.layers.Flatten(),
+#     keras.layers.Dense(256, activation="relu"),
+#     keras.layers.Dense(128, activation="relu"),
+#     keras.layers.Dense(52),
+# ])
+model = keras.models.load_model("hearts_mlp_v5_2_int.keras")
 
-model = keras.models.load_model("hearts_mlp_v2_3_520.keras")
 optimizer = keras.optimizers.Adam(learning_rate=0.0003)
 recent_rewards = []
 
@@ -42,7 +50,7 @@ score_arr = []
 n_episodes = 200_000
 batch_size = 128
 runs = n_episodes // batch_size
-print_frequency = runs // 256
+print_frequency = runs // 512
 save_frequency = runs // 3
 try:
     for batch_num in range(runs):
@@ -92,7 +100,7 @@ try:
             print(f"Avg score: {np.mean(score_arr[-print_frequency * batch_size:])}")
             print("---")
         if batch_num % save_frequency == 0:
-            model.save(f"hearts_mlp_v3_{batch_num}.keras")
+            model.save(f"hearts_mlp_v5_{batch_num}.keras")
 finally:
-    model.save("hearts_mlp_v3_interrupted.keras")
-model.save("models/hearts_mlp_v3.keras")
+    model.save("hearts_mlp_v5_2_int.keras")
+model.save("models/hearts_mlp_v5_2.keras")
