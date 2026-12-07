@@ -1,7 +1,9 @@
-Hearts Bot Academy
+# Hearts Bot Academy
 
-Blog possible: https://medium.com/@francescoboccuzzi2028/hearts-bot-academy-5d2a5784b8fc
-	
+Find our blog post at this link: [https://medium.com/@francescoboccuzzi2028/hearts-bot-academy-5d2a5784b8fc][https://medium.com/@francescoboccuzzi2028/hearts-bot-academy-5d2a5784b8fc?sharedUserId=francescoboccuzzi2028]
+
+<br>
+
 Our three strongest neural network based bots faced off against the Heuristic Bot over 1000 games. The final statistics:
 
 | Bot | Average Score | Lowest Score* % |
